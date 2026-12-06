@@ -1,0 +1,12 @@
+.env
+.env.*
+*.db
+*.db-wal
+*.db-shm
+escrow_config.json
+mock_firefly.py
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store

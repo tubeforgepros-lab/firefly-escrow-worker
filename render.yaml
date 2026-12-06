@@ -1,0 +1,47 @@
+services:
+  - type: web
+    name: firefly-escrow-worker
+    runtime: python
+    plan: starter # Required for attaching a persistent disk
+    region: oregon
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: >-
+      uvicorn escrow_worker:app
+      --host 0.0.0.0
+      --port $PORT
+      --workers 1
+      --proxy-headers
+      --forwarded-allow-ips="10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+    healthCheckPath: /healthz
+    autoDeploy: true
+    disk:
+      name: escrow-sqlite-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: ESCROW_DB_PATH
+        value: /var/data/escrow_state.db
+      - key: FIREFLY_API
+        sync: false # Prompted on Blueprint import (e.g., https://your-firefly-node/api/v1/namespaces/default)
+      - key: ESCROW_API_KEY
+        generateValue: true # Auto-generates a secure random operator key on Render
+      - key: FIREFLY_WEBHOOK_SECRET
+        generateValue: true # Auto-generates a secure shared webhook secret on Render
+      - key: RECONCILE_INTERVAL_SECONDS
+        value: "60"
+      - key: MAX_DLQ_RETRIES
+        value: "5"
+      - key: RATE_LIMIT_REQUESTS
+        value: "60"
+      - key: RATE_LIMIT_WINDOW_SECONDS
+        value: "60"
+      - key: MAX_API_BODY_BYTES
+        value: "65536"
+      - key: MAX_WEBHOOK_BODY_BYTES
+        value: "262144"
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+O
+
